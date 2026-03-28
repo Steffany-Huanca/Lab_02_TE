@@ -89,7 +89,31 @@ app.get('/api/ruta', async(req, res) => {
         res.status(500).json({ error: e.message });
     }
 });
+/* ── Endpoint 4: Geocodificación directa (Dirección a Coordenadas) ── */
+app.get('/api/buscar', async(req, res) => {
+    const { q } = req.query;
 
+    if (!q) return res.status(400).json({ error: 'Se requiere una dirección' });
+
+    try {
+        // Usamos /search en lugar de /reverse
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=1`;
+        const data = await osmFetch(url);
+
+        if (data.length === 0) {
+            return res.status(404).json({ error: 'No se encontraron coordenadas para esa dirección' });
+        }
+
+        // Nominatim devuelve un arreglo en las búsquedas directas, tomamos el primer resultado
+        res.json({
+            lat: data[0].lat,
+            lon: data[0].lon,
+            direccion_completa: data[0].display_name
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
 /* ── Endpoint 3: Obtener el Historial ── */
 app.get('/api/historial', (req, res) => {
     try {

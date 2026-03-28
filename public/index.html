@@ -8,6 +8,16 @@
 
 <body>
     <h2>Consulta de Geolocalización — OpenStreetMap</h2>
+    <fieldset style="background-color: #f9f9f9;">
+        <legend><b>Geocodificación Directa (Buscador)</b></legend>
+        <div class="input-group" style="width: 100%;">
+            <input type="text" id="inputDireccion" placeholder="Ej: Plaza de Armas, Arequipa" style="width: 250px;">
+            <button id="btnBuscarDir">Obtener Coordenadas</button>
+        </div>
+        <div class="results">
+            <p>Latitud: <b id="resLat">--</b> | Longitud: <b id="resLon">--</b></p>
+        </div>
+    </fieldset>
     <fieldset>
         <legend>Origen</legend>
         Lat: <input id="oLat" value="-16.414005" /> Lon: <input id="oLon" value="-71.515773" />
@@ -44,6 +54,32 @@
         const api = url => fetch(url).then(r => r.json());
         const v = id => document.getElementById(id).value;
         const set = (id, val) => document.getElementById(id).textContent = val;
+
+        // --- Nuevo código para Geocodificación Directa ---
+        document.getElementById('btnBuscarDir').addEventListener('click', async() => {
+            const direccion = document.getElementById('inputDireccion').value;
+            if (!direccion) return alert('Por favor, escribe una dirección');
+
+            document.getElementById('resLat').innerText = 'Buscando...';
+            document.getElementById('resLon').innerText = 'Buscando...';
+
+            try {
+                const res = await fetch(`/api/buscar?q=${encodeURIComponent(direccion)}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    document.getElementById('resLat').innerText = '--';
+                    document.getElementById('resLon').innerText = '--';
+                } else {
+                    document.getElementById('resLat').innerText = data.lat;
+                    document.getElementById('resLon').innerText = data.lon;
+                }
+            } catch (error) {
+                console.error("Error en la búsqueda:", error);
+                alert("Ocurrió un error al buscar la dirección.");
+            }
+        });
     </script>
 </body>
 </html
